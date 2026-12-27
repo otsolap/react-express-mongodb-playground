@@ -7,9 +7,9 @@ export async function currentUser() {
   return readJson(response);
 }
 
-export async function login(payload) {
+async function submitCredentials(path, payload) {
   const data = await readJson(
-    await apiFetch('/api/auth/login', {
+    await apiFetch(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -19,16 +19,12 @@ export async function login(payload) {
   return data.user;
 }
 
+export async function login(payload) {
+  return submitCredentials('/api/auth/login', payload);
+}
+
 export async function register(payload) {
-  const data = await readJson(
-    await apiFetch('/api/auth/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }),
-  );
-  setCsrfToken(data.csrfToken);
-  return data.user;
+  return submitCredentials('/api/auth/register', payload);
 }
 
 export async function logout() {

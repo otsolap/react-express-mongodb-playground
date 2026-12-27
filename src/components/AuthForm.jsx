@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { PasswordField } from '../partials/PasswordField.jsx';
 import { Field } from '../partials/Field.jsx';
+import { PasswordField } from '../partials/PasswordField.jsx';
 import {
   applyAuthValidity,
   bindFormA11y,

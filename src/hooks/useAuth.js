@@ -37,46 +37,40 @@ export function useAuth() {
       });
   }, []);
 
-  async function signIn(payload) {
+  async function runAuthAction(action, fallback) {
     dispatch({ type: 'saveStart' });
     try {
+      return await action();
+    } catch (err) {
+      dispatch({ type: 'error', error: err.message });
+      return fallback;
+    } finally {
+      dispatch({ type: 'saveEnd' });
+    }
+  }
+
+  function signIn(payload) {
+    return runAuthAction(async () => {
       const user = await login(payload);
       dispatch({ type: 'user', user });
       return user;
-    } catch (err) {
-      dispatch({ type: 'error', error: err.message });
-      return null;
-    } finally {
-      dispatch({ type: 'saveEnd' });
-    }
+    }, null);
   }
 
-  async function signUp(payload) {
-    dispatch({ type: 'saveStart' });
-    try {
+  function signUp(payload) {
+    return runAuthAction(async () => {
       const user = await register(payload);
       dispatch({ type: 'user', user });
       return user;
-    } catch (err) {
-      dispatch({ type: 'error', error: err.message });
-      return null;
-    } finally {
-      dispatch({ type: 'saveEnd' });
-    }
+    }, null);
   }
 
-  async function signOut() {
-    dispatch({ type: 'saveStart' });
-    try {
+  function signOut() {
+    return runAuthAction(async () => {
       await logout();
       dispatch({ type: 'user', user: null });
       return true;
-    } catch (err) {
-      dispatch({ type: 'error', error: err.message });
-      return false;
-    } finally {
-      dispatch({ type: 'saveEnd' });
-    }
+    }, false);
   }
 
   function clearSession() {
