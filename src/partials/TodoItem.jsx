@@ -1,15 +1,16 @@
 import { dueState, formatDueDate } from '../dates.js';
 
+function dueLabel(dueDate, due) {
+  if (!dueDate) return '';
+  const formatted = formatDueDate(dueDate);
+  if (due === 'overdue') return `Overdue ${formatted}`;
+  if (due === 'today') return `Due today, ${formatted}`;
+  return `Due ${formatted}`;
+}
+
 export function TodoItem({ todo, editing, onToggle, onEdit, onDelete }) {
   const due = dueState(todo.dueDate, todo.done);
-  const dueLabel =
-    due === 'overdue'
-      ? `Overdue ${formatDueDate(todo.dueDate)}`
-      : due === 'today'
-        ? `Due today, ${formatDueDate(todo.dueDate)}`
-        : todo.dueDate
-          ? `Due ${formatDueDate(todo.dueDate)}`
-          : '';
+  const label = dueLabel(todo.dueDate, due);
   const itemClass = [
     'list__item',
     todo.done ? 'list__item--done' : '',
@@ -37,9 +38,9 @@ export function TodoItem({ todo, editing, onToggle, onEdit, onDelete }) {
           <span>{todo.title}</span>
         </label>
         {todo.description ? <p className="note">{todo.description}</p> : null}
-        {dueLabel ? (
+        {label ? (
           <p className={due === 'overdue' ? 'due due--overdue' : 'due'}>
-            {dueLabel}
+            {label}
           </p>
         ) : null}
       </div>

@@ -8,7 +8,20 @@ export function Field({
   count = null,
   inputRef,
   describedBy = [],
-  ...inputProps
+  name,
+  value,
+  onChange,
+  onInput,
+  minLength,
+  maxLength,
+  autoComplete,
+  autoCapitalize,
+  autoCorrect,
+  enterKeyHint,
+  spellCheck,
+  placeholder,
+  type = 'text',
+  inputMode,
 }) {
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
@@ -18,19 +31,19 @@ export function Field({
     .join(' ');
   const shared = {
     id,
-    name: inputProps.name,
-    value: inputProps.value,
-    onChange: inputProps.onChange,
-    onInput: inputProps.onInput,
+    name,
+    value,
+    onChange,
+    onInput,
     required,
-    minLength: inputProps.minLength,
-    maxLength: inputProps.maxLength,
-    autoComplete: inputProps.autoComplete,
-    autoCapitalize: inputProps.autoCapitalize,
-    autoCorrect: inputProps.autoCorrect,
-    enterKeyHint: inputProps.enterKeyHint,
-    spellCheck: inputProps.spellCheck,
-    placeholder: inputProps.placeholder,
+    minLength,
+    maxLength,
+    autoComplete,
+    autoCapitalize,
+    autoCorrect,
+    enterKeyHint,
+    spellCheck,
+    placeholder,
     'aria-describedby': described,
     'data-error': errorId,
     'aria-invalid': 'false',
@@ -61,8 +74,8 @@ export function Field({
           {...shared}
           ref={inputRef}
           className="text-field__input"
-          type={inputProps.type || 'text'}
-          inputMode={inputProps.inputMode}
+          type={type || 'text'}
+          inputMode={inputMode}
         />
       )}
       {count !== null ? (

@@ -38,6 +38,17 @@ function matchesQuery(todo, query) {
   );
 }
 
+function emptyListMessage(state, visibleCount) {
+  if (state.todos.length === 0) {
+    if (state.pendingDelete) return 'No tasks in the list.';
+    return 'No tasks yet. Add one above.';
+  }
+  if (state.query && visibleCount === 0) return 'No matching tasks.';
+  if (state.filter === 'open') return 'No open tasks.';
+  if (state.filter === 'done') return 'No done tasks.';
+  return 'No matching tasks.';
+}
+
 function reducer(state, action) {
   switch (action.type) {
     case 'loaded':
@@ -90,17 +101,7 @@ export function useTodos({ onUnauthorized } = {}) {
   const doneCount = state.todos.filter((todo) => todo.done).length;
   const showPager = visibleTodos.length > PAGE_SIZE;
 
-  const emptyMessage = (() => {
-    if (state.todos.length === 0) {
-      return state.pendingDelete
-        ? 'No tasks in the list.'
-        : 'No tasks yet. Add one above.';
-    }
-    if (state.query && visibleTodos.length === 0) return 'No matching tasks.';
-    if (state.filter === 'open') return 'No open tasks.';
-    if (state.filter === 'done') return 'No done tasks.';
-    return 'No matching tasks.';
-  })();
+  const emptyMessage = emptyListMessage(state, visibleTodos.length);
 
   function announce(message) {
     dispatch({ type: 'message', message: '' });
@@ -128,6 +129,10 @@ export function useTodos({ onUnauthorized } = {}) {
     const todos = await list();
     dispatch({ type: 'loaded', todos });
     return todos;
+  }
+
+  async function refreshTodos() {
+    dispatch({ type: 'todos', todos: await list() });
   }
 
   useEffect(() => {
@@ -175,8 +180,7 @@ export function useTodos({ onUnauthorized } = {}) {
       const todo = editingId
         ? await update(editingId, payload)
         : await create(payload);
-      const todos = await list();
-      dispatch({ type: 'todos', todos });
+      await refreshTodos();
       announce(editingId ? `Saved ${todo.title}.` : `Added ${todo.title}.`);
       return todo;
     } catch (err) {
@@ -197,7 +201,7 @@ export function useTodos({ onUnauthorized } = {}) {
         dueDate: current.dueDate,
         done: !current.done,
       });
-      dispatch({ type: 'todos', todos: await list() });
+      await refreshTodos();
     } catch (err) {
       handleError(err);
     }
@@ -206,7 +210,7 @@ export function useTodos({ onUnauthorized } = {}) {
   async function deleteTodo(id) {
     try {
       const removed = await remove(id);
-      dispatch({ type: 'todos', todos: await list() });
+      await refreshTodos();
       dispatch({ type: 'pendingDelete', pendingDelete: removed });
       announce(`Deleted ${removed.title}.`);
       clearUndoTimer();
@@ -234,7 +238,7 @@ export function useTodos({ onUnauthorized } = {}) {
         index: pending.index,
         beforeId: pending.beforeId,
       });
-      dispatch({ type: 'todos', todos: await list() });
+      await refreshTodos();
       dispatch({ type: 'pendingDelete', pendingDelete: null });
       announce(`Restored ${pending.title}.`);
       return pending;
@@ -247,7 +251,7 @@ export function useTodos({ onUnauthorized } = {}) {
   async function clearDone() {
     try {
       const result = await clearCompleted();
-      dispatch({ type: 'todos', todos: await list() });
+      await refreshTodos();
       announce(
         result.deleted === 1
           ? 'Cleared 1 done task.'

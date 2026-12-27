@@ -15,13 +15,9 @@ export default function App() {
 
   if (!auth.ready) {
     return (
-      <>
-        <SkipLink />
-        <AppHeader />
-        <main id="content" className="page">
-          <p className="lede">Loading…</p>
-        </main>
-      </>
+      <PageShell>
+        <p className="lede">Loading…</p>
+      </PageShell>
     );
   }
 
@@ -30,6 +26,18 @@ export default function App() {
   }
 
   return <SignedIn key={auth.user.id} auth={auth} />;
+}
+
+function PageShell({ className = 'page', children }) {
+  return (
+    <>
+      <SkipLink />
+      <AppHeader />
+      <main id="content" className={className}>
+        {children}
+      </main>
+    </>
+  );
 }
 
 function SignedOut({ auth }) {
@@ -48,19 +56,15 @@ function SignedOut({ auth }) {
   }
 
   return (
-    <>
-      <SkipLink />
-      <AppHeader />
-      <main id="content" className="page page--auth">
-        <StatusMessages error={auth.error} />
-        <AuthForm
-          mode={mode}
-          saving={auth.saving}
-          onModeChange={setMode}
-          onSubmit={onSubmit}
-        />
-      </main>
-    </>
+    <PageShell className="page page--auth">
+      <StatusMessages error={auth.error} />
+      <AuthForm
+        mode={mode}
+        saving={auth.saving}
+        onModeChange={setMode}
+        onSubmit={onSubmit}
+      />
+    </PageShell>
   );
 }
 
@@ -72,10 +76,6 @@ function SignedIn({ auth }) {
 
   function focusList() {
     listRef.current?.focus();
-  }
-
-  function startEdit(todo) {
-    form.startEdit(todo);
   }
 
   function cancelEdit() {
@@ -113,10 +113,6 @@ function SignedIn({ auth }) {
     if (restored) focusList();
   }
 
-  function askClearDone() {
-    dialog.open();
-  }
-
   async function confirmClear() {
     const cleared = await todos.clearDone();
     if (cleared) dialog.close();
@@ -149,12 +145,12 @@ function SignedIn({ auth }) {
       onFilter={todos.setFilter}
       onQuery={todos.setQuery}
       onToggle={todos.toggleTodo}
-      onEdit={startEdit}
+      onEdit={form.startEdit}
       onDelete={onDelete}
       onUndo={onUndo}
       onPrevious={todos.previousPage}
       onNext={todos.nextPage}
-      onClearDone={askClearDone}
+      onClearDone={dialog.open}
       onConfirmClear={confirmClear}
       onSignOut={auth.signOut}
     />

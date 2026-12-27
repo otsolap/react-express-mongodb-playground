@@ -1,6 +1,6 @@
 import { isCalendarDate } from './dates.js';
 
-const linkError = (el, shown) => {
+function linkError(el, shown) {
   const errorId = el.dataset.error;
   if (!errorId) return;
   const ids = (el.getAttribute('aria-describedby') || '')
@@ -9,7 +9,7 @@ const linkError = (el, shown) => {
   if (shown) ids.push(errorId);
   if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
   else el.removeAttribute('aria-describedby');
-};
+}
 
 const flagged = new WeakSet();
 const announced = new WeakSet();
@@ -28,9 +28,11 @@ function ensureAnnouncer() {
 
 function spokenText(node) {
   const copy = node.cloneNode(true);
-  copy.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
-  copy.querySelectorAll('[role="img"][aria-label]').forEach((n) => {
-    n.replaceWith(`${n.getAttribute('aria-label')}: `);
+  copy.querySelectorAll('[aria-hidden="true"]').forEach((hidden) => {
+    hidden.remove();
+  });
+  copy.querySelectorAll('[role="img"][aria-label]').forEach((icon) => {
+    icon.replaceWith(`${icon.getAttribute('aria-label')}: `);
   });
   return copy.textContent.replace(/\s+/g, ' ').trim();
 }
@@ -50,8 +52,8 @@ function announceError(el) {
 
 export function syncAria(el, announce = false) {
   if (!el?.matches?.('input, select, textarea')) return;
-  const invalid = el.matches(':user-invalid');
-  if (invalid) {
+
+  if (el.matches(':user-invalid')) {
     if (announce && !announced.has(el)) {
       announceError(el);
       announced.add(el);
@@ -59,15 +61,19 @@ export function syncAria(el, announce = false) {
     el.setAttribute('aria-invalid', 'true');
     linkError(el, true);
     flagged.add(el);
-  } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
-    el.setAttribute('aria-invalid', 'false');
-    linkError(el, false);
-    flagged.delete(el);
-    announced.delete(el);
-    if (announcedField === el) {
-      clearTimeout(announceTimer);
-      if (announcer) announcer.textContent = '';
-    }
+    return;
+  }
+
+  const markedInvalid = el.getAttribute('aria-invalid') === 'true';
+  if (!flagged.has(el) && markedInvalid) return;
+
+  el.setAttribute('aria-invalid', 'false');
+  linkError(el, false);
+  flagged.delete(el);
+  announced.delete(el);
+  if (announcedField === el) {
+    clearTimeout(announceTimer);
+    if (announcer) announcer.textContent = '';
   }
 }
 
