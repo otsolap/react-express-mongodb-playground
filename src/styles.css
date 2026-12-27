@@ -1,0 +1,318 @@
+:root {
+  --color-bg: #f4f1ea;
+  --color-surface: #fffdf8;
+  --color-text: #1d1a16;
+  --color-muted: #5c564c;
+  --color-border: #767676;
+  --color-accent: #0b57d0;
+  --color-danger: #d93025;
+  --color-danger-bg: #fce8e6;
+  --color-ok: #188038;
+  --color-edit: #e8f0fe;
+  --space: 1rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+  accent-color: #0b57d0;
+  overflow-wrap: break-word;
+}
+
+header,
+main,
+.layout,
+.todo-form,
+.todo-list-panel,
+dialog {
+  padding: var(--space);
+}
+
+header {
+  background: var(--color-surface);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.eyebrow,
+.lede,
+.hint,
+.status,
+.note,
+.due,
+.empty,
+.count,
+.pager-status {
+  color: var(--color-muted);
+}
+
+.eyebrow,
+.lede,
+.hint,
+.status,
+.empty,
+.pager-status,
+.undo-text,
+.note,
+.due {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  margin-block: 0.25rem 0.75rem;
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+.layout {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 800px) {
+  .layout {
+    grid-template-columns: minmax(16rem, 22rem) 1fr;
+    align-items: start;
+  }
+}
+
+.section-head,
+.list-head,
+.actions,
+.filters,
+.row-actions,
+.pager,
+.undo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.list-head,
+.pager,
+.undo {
+  justify-content: space-between;
+}
+
+.todo-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+}
+
+.todo-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-block-start: 1px solid var(--color-border);
+}
+
+@media (min-width: 640px) {
+  .todo-list li {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+}
+
+.task {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+
+.check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  min-block-size: 48px;
+  cursor: pointer;
+}
+
+.check span,
+.note,
+.undo-text {
+  overflow-wrap: anywhere;
+}
+
+.note {
+  white-space: pre-wrap;
+}
+
+.done .check span {
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.due.overdue,
+.count-over,
+.error-msg,
+.banner {
+  color: var(--color-danger);
+}
+
+.editing {
+  background: var(--color-edit);
+  margin-inline: -0.35rem;
+  padding-inline: 0.35rem;
+}
+
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+
+button {
+  min-block-size: 48px;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.filters button.active,
+.undo-action,
+.todo-form button[type='submit'] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #ffffff;
+}
+
+.field,
+fieldset,
+search form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin-block-end: 1.25rem;
+}
+
+input,
+select,
+textarea {
+  inline-size: min(100%, 28rem);
+  min-block-size: 48px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-border);
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+input[type='checkbox'] {
+  inline-size: 1.25rem;
+  min-block-size: 1.25rem;
+  padding: 0;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input:user-invalid,
+textarea:user-invalid {
+  border-color: var(--color-danger);
+  background: var(--color-danger-bg);
+}
+
+input:user-valid,
+textarea:user-valid {
+  border-color: var(--color-ok);
+}
+
+.error-msg {
+  display: none;
+}
+
+input:user-invalid ~ .error-msg,
+textarea:user-invalid ~ .error-msg {
+  display: block;
+}
+
+:where(a, button, input, select, textarea):focus-visible,
+.todo-list-panel:focus-visible,
+h1:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  inset-block-start: 0.75rem;
+  background: var(--color-surface);
+  padding: 0.5rem 0.75rem;
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+}
+
+.banner {
+  background: var(--color-danger-bg);
+  padding: 0.75rem;
+}
+
+.undo {
+  margin-block-start: 1rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+dialog {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  max-inline-size: 28rem;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+@media (pointer: coarse) {
+  :where(button, select, textarea, input:not([type='checkbox']), label:has(input[type='checkbox'])) {
+    min-block-size: 44px;
+  }
+}
