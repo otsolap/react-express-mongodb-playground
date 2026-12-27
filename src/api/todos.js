@@ -1,5 +1,13 @@
 import { apiFetch, readJson } from './client.js';
 
+function jsonRequest(method, payload) {
+  return {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  };
+}
+
 export async function list(query = {}) {
   const params = new URLSearchParams();
   if (query.done === true || query.done === false) {
@@ -15,22 +23,12 @@ export async function get(id) {
 }
 
 export async function create(payload) {
-  return readJson(
-    await apiFetch('/api/todos', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }),
-  );
+  return readJson(await apiFetch('/api/todos', jsonRequest('POST', payload)));
 }
 
 export async function update(id, payload) {
   return readJson(
-    await apiFetch(`/api/todos/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }),
+    await apiFetch(`/api/todos/${id}`, jsonRequest('PUT', payload)),
   );
 }
 
@@ -40,11 +38,7 @@ export async function remove(id) {
 
 export async function restore(id, payload) {
   return readJson(
-    await apiFetch(`/api/todos/${id}/restore`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }),
+    await apiFetch(`/api/todos/${id}/restore`, jsonRequest('POST', payload)),
   );
 }
 

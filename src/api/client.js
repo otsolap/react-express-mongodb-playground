@@ -27,17 +27,21 @@ export async function loadCsrf() {
   return data.csrfToken;
 }
 
+function needsCsrf(method) {
+  return method !== 'GET' && method !== 'HEAD';
+}
+
 export async function apiFetch(url, options = {}) {
   const method = (options.method || 'GET').toUpperCase();
   const headers = { ...(options.headers || {}) };
 
-  if (method !== 'GET' && method !== 'HEAD') {
+  if (needsCsrf(method)) {
     if (!csrfToken) await loadCsrf();
     headers['X-CSRF-Token'] = csrfToken;
   }
 
   const response = await fetch(url, { ...options, headers });
-  if (response.status === 403 && method !== 'GET' && method !== 'HEAD') {
+  if (response.status === 403 && needsCsrf(method)) {
     await loadCsrf();
     headers['X-CSRF-Token'] = csrfToken;
     return fetch(url, { ...options, headers });
