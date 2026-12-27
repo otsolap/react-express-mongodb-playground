@@ -26,37 +26,25 @@ export function readCsrfCookie(req) {
 }
 
 export function setSessionCookie(res, token) {
-  res.append(
-    'Set-Cookie',
-    cookie(SESSION_COOKIE, token, {
-      httpOnly: true,
-      maxAge: SESSION_MAX_AGE,
-    }),
-  );
+  res.append('Set-Cookie', cookie(SESSION_COOKIE, token, SESSION_MAX_AGE));
 }
 
 export function clearSessionCookie(res) {
-  res.append(
-    'Set-Cookie',
-    cookie(SESSION_COOKIE, '', { httpOnly: true, maxAge: 0 }),
-  );
+  res.append('Set-Cookie', cookie(SESSION_COOKIE, '', 0));
 }
 
 export function setCsrfCookie(res, token) {
-  res.append(
-    'Set-Cookie',
-    cookie(CSRF_COOKIE, token, { httpOnly: true, maxAge: SESSION_MAX_AGE }),
-  );
+  res.append('Set-Cookie', cookie(CSRF_COOKIE, token, SESSION_MAX_AGE));
 }
 
-function cookie(name, value, { httpOnly, maxAge }) {
+function cookie(name, value, maxAge) {
   const parts = [
     `${name}=${encodeURIComponent(value)}`,
     'Path=/',
     'SameSite=Lax',
     `Max-Age=${maxAge}`,
+    'HttpOnly',
   ];
-  if (httpOnly) parts.push('HttpOnly');
   if (process.env.VERCEL === '1' || process.env.COOKIE_SECURE === '1') {
     parts.push('Secure');
   }

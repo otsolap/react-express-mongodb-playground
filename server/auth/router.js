@@ -36,15 +36,14 @@ authRouter.post('/register', requireCsrf, async (req, res) => {
   if (existing) throw new HttpError(409, 'That email is already registered.');
 
   const password = await hashPassword(input.password);
-  let insertedId;
+  let inserted;
   try {
-    const result = await users.insertOne({
+    inserted = await users.insertOne({
       name: input.name,
       email: input.email,
       ...password,
       createdAt: new Date(),
     });
-    insertedId = result.insertedId;
   } catch (err) {
     if (err?.code === 11000) {
       throw new HttpError(409, 'That email is already registered.');
@@ -52,7 +51,7 @@ authRouter.post('/register', requireCsrf, async (req, res) => {
     throw err;
   }
 
-  const user = await users.findOne({ _id: insertedId });
+  const user = await users.findOne({ _id: inserted.insertedId });
   const csrfToken = await startSession(res, user._id);
   res.status(201).json({ user: serializeUser(user), csrfToken });
 });

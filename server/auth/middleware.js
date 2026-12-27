@@ -3,11 +3,12 @@ import { readCsrfCookie } from './cookies.js';
 import { tokensMatch, userFromRequest } from './session.js';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+const ALLOWED_FETCH_SITES = new Set(['same-origin', 'same-site', 'none']);
 
 export function rejectCrossSite(req, res, next) {
   res.setHeader('Vary', 'Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site');
   const site = req.get('Sec-Fetch-Site');
-  if (!site || site === 'same-origin' || site === 'same-site' || site === 'none') {
+  if (!site || ALLOWED_FETCH_SITES.has(site)) {
     next();
     return;
   }

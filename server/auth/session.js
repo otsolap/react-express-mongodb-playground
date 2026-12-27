@@ -45,8 +45,9 @@ export async function userFromRequest(req) {
   if (!token) return null;
 
   const session = await getSessions().findOne({ tokenHash: hashToken(token) });
-  if (!session || session.expiresAt <= new Date()) {
-    if (session) await getSessions().deleteOne({ _id: session._id });
+  if (!session) return null;
+  if (session.expiresAt <= new Date()) {
+    await getSessions().deleteOne({ _id: session._id });
     return null;
   }
 
@@ -55,8 +56,10 @@ export async function userFromRequest(req) {
 
 export function issueCsrf(req, res) {
   const existing = readCsrfCookie(req);
-  const token = existing || createToken();
-  if (!existing) setCsrfCookie(res, token);
+  if (existing) return existing;
+
+  const token = createToken();
+  setCsrfCookie(res, token);
   return token;
 }
 
