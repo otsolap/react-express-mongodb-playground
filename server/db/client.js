@@ -19,6 +19,22 @@ function mongoUrl() {
   return config.mongoUrl;
 }
 
+function requireConnected(value) {
+  if (!value) {
+    throw new Error('Database is not connected.');
+  }
+  return value;
+}
+
+function clearConnection() {
+  client = null;
+  connecting = null;
+  db = undefined;
+  todos = undefined;
+  users = undefined;
+  sessions = undefined;
+}
+
 export async function connectDb() {
   if (db) return db;
 
@@ -37,51 +53,29 @@ export async function connectDb() {
   try {
     return await connecting;
   } catch (err) {
-    connecting = null;
-    client = null;
-    db = undefined;
-    todos = undefined;
-    users = undefined;
-    sessions = undefined;
+    clearConnection();
     throw err;
   }
 }
 
 export function getDb() {
-  if (!db) {
-    throw new Error('Database is not connected.');
-  }
-  return db;
+  return requireConnected(db);
 }
 
 export function getTodos() {
-  if (!todos) {
-    throw new Error('Database is not connected.');
-  }
-  return todos;
+  return requireConnected(todos);
 }
 
 export function getUsers() {
-  if (!users) {
-    throw new Error('Database is not connected.');
-  }
-  return users;
+  return requireConnected(users);
 }
 
 export function getSessions() {
-  if (!sessions) {
-    throw new Error('Database is not connected.');
-  }
-  return sessions;
+  return requireConnected(sessions);
 }
 
 export async function closeDb() {
   if (!client) return;
   await client.close();
-  client = null;
-  connecting = null;
-  db = undefined;
-  todos = undefined;
-  users = undefined;
-  sessions = undefined;
+  clearConnection();
 }
