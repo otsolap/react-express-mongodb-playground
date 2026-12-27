@@ -77,15 +77,11 @@ export function parseListQuery(query) {
 
 export function parseRestore(body) {
   const todo = parseTodo(body);
-  const index = parseIndex(body?.index);
-  const beforeId =
-    body?.beforeId === undefined || body?.beforeId === null || body?.beforeId === ''
-      ? null
-      : String(body.beforeId);
-
-  if (beforeId !== null) parseTodoId(beforeId);
-
-  return { ...todo, index, beforeId };
+  return {
+    ...todo,
+    index: parseIndex(body?.index),
+    beforeId: parseBeforeId(body?.beforeId),
+  };
 }
 
 function parseIndex(value) {
@@ -95,6 +91,13 @@ function parseIndex(value) {
     throw badRequest('Restore index is not valid.');
   }
   return index;
+}
+
+function parseBeforeId(value) {
+  if (value === undefined || value === null || value === '') return null;
+  const beforeId = String(value);
+  parseTodoId(beforeId);
+  return beforeId;
 }
 
 function isCalendarDate(value) {

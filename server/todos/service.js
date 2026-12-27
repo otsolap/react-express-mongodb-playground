@@ -23,6 +23,16 @@ async function reindex(userId) {
   );
 }
 
+function restoreIndex(docs, input) {
+  const beforeIndex = input.beforeId
+    ? docs.findIndex((doc) => doc._id.toString() === input.beforeId)
+    : -1;
+
+  if (beforeIndex >= 0) return beforeIndex;
+  if (input.index !== null) return Math.min(input.index, docs.length);
+  return docs.length;
+}
+
 export async function listTodos(userId, query) {
   const docs = await orderedDocs(userId, parseListQuery(query));
   return docs.map(serializeTodo);
@@ -81,15 +91,7 @@ export async function restoreTodo(userId, id, input) {
   }
 
   const docs = await orderedDocs(userId);
-  let index = docs.length;
-
-  if (input.beforeId) {
-    const beforeIndex = docs.findIndex((doc) => doc._id.toString() === input.beforeId);
-    if (beforeIndex >= 0) index = beforeIndex;
-    else if (input.index !== null) index = Math.min(input.index, docs.length);
-  } else if (input.index !== null) {
-    index = Math.min(input.index, docs.length);
-  }
+  const index = restoreIndex(docs, input);
 
   await todos.updateMany(
     { userId, position: { $gte: index } },
