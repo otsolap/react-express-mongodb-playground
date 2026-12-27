@@ -6,6 +6,8 @@ import { TodoForm } from './TodoForm.jsx';
 import { TodoList } from './TodoList.jsx';
 
 export function AppLayout({
+  user,
+  authSaving,
   message,
   error,
   openCount,
@@ -36,11 +38,12 @@ export function AppLayout({
   onNext,
   onClearDone,
   onConfirmClear,
+  onSignOut,
 }) {
   return (
     <>
       <SkipLink />
-      <AppHeader />
+      <AppHeader user={user} saving={authSaving} onSignOut={onSignOut} />
       <main id="content" className="page">
         <StatusMessages message={message} error={error} />
         <p className="lede">

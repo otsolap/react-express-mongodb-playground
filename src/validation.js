@@ -114,6 +114,37 @@ export function dueDateError(value) {
   return isCalendarDate(dueDate) ? '' : 'Enter a valid date.';
 }
 
+export function nameError(value) {
+  const name = String(value ?? '').trim();
+  if (!name) return 'Enter a name.';
+  if (name.length > 80) return 'Use 80 characters or fewer.';
+  return '';
+}
+
+export function emailError(value) {
+  const email = String(value ?? '').trim();
+  if (!email) return 'Enter an email address.';
+  return '';
+}
+
+export function passwordError(value, { creating = false } = {}) {
+  const password = String(value ?? '');
+  if (!password) return 'Enter a password.';
+  if (creating && password.length < 8) return 'Use 8 characters or more.';
+  if (password.length > 128) return 'Use 128 characters or fewer.';
+  return '';
+}
+
+export function applyAuthValidity(form, { creating = false } = {}) {
+  if (form.elements.name) {
+    form.elements.name.setCustomValidity(nameError(form.elements.name.value));
+  }
+  form.elements.email.setCustomValidity(emailError(form.elements.email.value));
+  form.elements.password.setCustomValidity(
+    passwordError(form.elements.password.value, { creating }),
+  );
+}
+
 export function applyTodoValidity(form) {
   const title = form.elements.title;
   const description = form.elements.description;

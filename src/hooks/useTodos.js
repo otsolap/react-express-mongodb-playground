@@ -65,7 +65,7 @@ function reducer(state, action) {
   }
 }
 
-export function useTodos() {
+export function useTodos({ onUnauthorized } = {}) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const undoTimer = useRef(null);
   const announceTimer = useRef(null);
@@ -116,6 +116,14 @@ export function useTodos() {
     undoTimer.current = null;
   }
 
+  function handleError(err) {
+    if (err.status === 401) {
+      onUnauthorized?.();
+      return;
+    }
+    dispatch({ type: 'error', error: err.message });
+  }
+
   async function loadTodos() {
     const todos = await list();
     dispatch({ type: 'loaded', todos });
@@ -123,7 +131,7 @@ export function useTodos() {
   }
 
   useEffect(() => {
-    loadTodos().catch((err) => dispatch({ type: 'error', error: err.message }));
+    loadTodos().catch(handleError);
     document.title = 'Tasks | react-express-mongodb-playground';
     return () => {
       clearUndoTimer();
@@ -172,7 +180,7 @@ export function useTodos() {
       announce(editingId ? `Saved ${todo.title}.` : `Added ${todo.title}.`);
       return todo;
     } catch (err) {
-      dispatch({ type: 'error', error: err.message });
+      handleError(err);
       return null;
     } finally {
       dispatch({ type: 'saveEnd' });
@@ -191,7 +199,7 @@ export function useTodos() {
       });
       dispatch({ type: 'todos', todos: await list() });
     } catch (err) {
-      dispatch({ type: 'error', error: err.message });
+      handleError(err);
     }
   }
 
@@ -208,7 +216,7 @@ export function useTodos() {
       }, UNDO_MS);
       return removed;
     } catch (err) {
-      dispatch({ type: 'error', error: err.message });
+      handleError(err);
       return null;
     }
   }
@@ -231,7 +239,7 @@ export function useTodos() {
       announce(`Restored ${pending.title}.`);
       return pending;
     } catch (err) {
-      dispatch({ type: 'error', error: err.message });
+      handleError(err);
       return null;
     }
   }
@@ -247,7 +255,7 @@ export function useTodos() {
       );
       return true;
     } catch (err) {
-      dispatch({ type: 'error', error: err.message });
+      handleError(err);
       return false;
     }
   }

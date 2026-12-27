@@ -1,11 +1,18 @@
 import { createApp } from './app.js';
 import { config } from './config.js';
 import { closeDb, connectDb } from './db/client.js';
-import { dropUnusedCollections } from './db/migrate.js';
-import { seedTodos } from './db/seed.js';
+import {
+  assignOrphanTodos,
+  dropUnusedCollections,
+  ensureIndexes,
+} from './db/migrate.js';
+import { seedTodos, seedUsers } from './db/seed.js';
 
 await connectDb();
 await dropUnusedCollections();
+await ensureIndexes();
+await seedUsers();
+await assignOrphanTodos();
 await seedTodos();
 
 const app = createApp();

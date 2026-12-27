@@ -3,41 +3,48 @@ import { notFound } from '../http/errors.js';
 import { serializeTodo } from './serialize.js';
 import { parseListQuery, parseTodoId } from './validate.js';
 
-async function orderedDocs(filter = {}) {
-  return getTodos().find(filter).sort({ position: 1, _id: 1 }).toArray();
+function owned(userId, extra = {}) {
+  return { userId, ...extra };
 }
 
-async function reindex() {
-  const docs = await orderedDocs();
+async function orderedDocs(userId, filter = {}) {
+  return getTodos()
+    .find(owned(userId, filter))
+    .sort({ position: 1, _id: 1 })
+    .toArray();
+}
+
+async function reindex(userId) {
+  const docs = await orderedDocs(userId);
   await Promise.all(
     docs.map((doc, position) =>
-      getTodos().updateOne({ _id: doc._id }, { $set: { position } }),
+      getTodos().updateOne({ _id: doc._id, userId }, { $set: { position } }),
     ),
   );
 }
 
-export async function listTodos(query) {
-  const docs = await orderedDocs(parseListQuery(query));
+export async function listTodos(userId, query) {
+  const docs = await orderedDocs(userId, parseListQuery(query));
   return docs.map(serializeTodo);
 }
 
-export async function getTodo(id) {
-  const doc = await getTodos().findOne({ _id: parseTodoId(id) });
+export async function getTodo(userId, id) {
+  const doc = await getTodos().findOne(owned(userId, { _id: parseTodoId(id) }));
   if (!doc) throw notFound('Todo not found.');
   return serializeTodo(doc);
 }
 
-export async function createTodo(input) {
+export async function createTodo(userId, input) {
   const todos = getTodos();
-  await todos.updateMany({}, { $inc: { position: 1 } });
-  const result = await todos.insertOne({ ...input, position: 0 });
-  const doc = await todos.findOne({ _id: result.insertedId });
+  await todos.updateMany({ userId }, { $inc: { position: 1 } });
+  const result = await todos.insertOne({ ...input, userId, position: 0 });
+  const doc = await todos.findOne({ _id: result.insertedId, userId });
   return serializeTodo(doc);
 }
 
-export async function updateTodo(id, input) {
+export async function updateTodo(userId, id, input) {
   const doc = await getTodos().findOneAndUpdate(
-    { _id: parseTodoId(id) },
+    owned(userId, { _id: parseTodoId(id) }),
     { $set: input },
     { returnDocument: 'after' },
   );
@@ -45,17 +52,17 @@ export async function updateTodo(id, input) {
   return serializeTodo(doc);
 }
 
-export async function deleteTodo(id) {
+export async function deleteTodo(userId, id) {
   const todos = getTodos();
   const objectId = parseTodoId(id);
-  const docs = await orderedDocs();
+  const docs = await orderedDocs(userId);
   const index = docs.findIndex((doc) => doc._id.equals(objectId));
   if (index < 0) throw notFound('Todo not found.');
 
   const doc = docs[index];
   const beforeId = docs[index + 1]?._id.toString() ?? null;
-  await todos.deleteOne({ _id: objectId });
-  await reindex();
+  await todos.deleteOne({ _id: objectId, userId });
+  await reindex(userId);
 
   return {
     ...serializeTodo(doc),
@@ -64,13 +71,16 @@ export async function deleteTodo(id) {
   };
 }
 
-export async function restoreTodo(id, input) {
+export async function restoreTodo(userId, id, input) {
   const todos = getTodos();
   const objectId = parseTodoId(id);
   const existing = await todos.findOne({ _id: objectId });
-  if (existing) return serializeTodo(existing);
+  if (existing) {
+    if (!existing.userId?.equals(userId)) throw notFound('Todo not found.');
+    return serializeTodo(existing);
+  }
 
-  const docs = await orderedDocs();
+  const docs = await orderedDocs(userId);
   let index = docs.length;
 
   if (input.beforeId) {
@@ -81,23 +91,27 @@ export async function restoreTodo(id, input) {
     index = Math.min(input.index, docs.length);
   }
 
-  await todos.updateMany({ position: { $gte: index } }, { $inc: { position: 1 } });
+  await todos.updateMany(
+    { userId, position: { $gte: index } },
+    { $inc: { position: 1 } },
+  );
   await todos.insertOne({
     _id: objectId,
+    userId,
     title: input.title,
     description: input.description,
     done: input.done,
     dueDate: input.dueDate,
     position: index,
   });
-  await reindex();
+  await reindex(userId);
 
-  const doc = await todos.findOne({ _id: objectId });
+  const doc = await todos.findOne({ _id: objectId, userId });
   return serializeTodo(doc);
 }
 
-export async function clearCompleted() {
-  const result = await getTodos().deleteMany({ done: true });
-  await reindex();
+export async function clearCompleted(userId) {
+  const result = await getTodos().deleteMany({ userId, done: true });
+  await reindex(userId);
   return { deleted: result.deletedCount };
 }

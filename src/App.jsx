@@ -1,12 +1,71 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppLayout } from './components/AppLayout.jsx';
+import { AuthForm } from './components/AuthForm.jsx';
+import { StatusMessages } from './components/StatusMessages.jsx';
+import { useAuth } from './hooks/useAuth.js';
 import { useDialog } from './hooks/useDialog.js';
 import { useTodoForm } from './hooks/useTodoForm.js';
 import { useTodos } from './hooks/useTodos.js';
+import { AppHeader } from './partials/AppHeader.jsx';
+import { SkipLink } from './partials/SkipLink.jsx';
 import { applyTodoValidity } from './validation.js';
 
 export default function App() {
-  const todos = useTodos();
+  const auth = useAuth();
+
+  if (!auth.ready) {
+    return (
+      <>
+        <SkipLink />
+        <AppHeader />
+        <main id="content" className="page">
+          <p className="lede">Loading…</p>
+        </main>
+      </>
+    );
+  }
+
+  if (!auth.user) {
+    return <SignedOut auth={auth} />;
+  }
+
+  return <SignedIn key={auth.user.id} auth={auth} />;
+}
+
+function SignedOut({ auth }) {
+  const [mode, setMode] = useState('signin');
+
+  useEffect(() => {
+    document.title =
+      mode === 'signup'
+        ? 'Create account | react-express-mongodb-playground'
+        : 'Sign in | react-express-mongodb-playground';
+  }, [mode]);
+
+  async function onSubmit(payload) {
+    if (mode === 'signup') return auth.signUp(payload);
+    return auth.signIn({ email: payload.email, password: payload.password });
+  }
+
+  return (
+    <>
+      <SkipLink />
+      <AppHeader />
+      <main id="content" className="page page--auth">
+        <StatusMessages error={auth.error} />
+        <AuthForm
+          mode={mode}
+          saving={auth.saving}
+          onModeChange={setMode}
+          onSubmit={onSubmit}
+        />
+      </main>
+    </>
+  );
+}
+
+function SignedIn({ auth }) {
+  const todos = useTodos({ onUnauthorized: auth.clearSession });
   const form = useTodoForm();
   const dialog = useDialog();
   const listRef = useRef(null);
@@ -65,8 +124,10 @@ export default function App() {
 
   return (
     <AppLayout
+      user={auth.user}
+      authSaving={auth.saving}
       message={todos.message}
-      error={todos.error}
+      error={todos.error || auth.error}
       openCount={todos.openCount}
       form={form.form}
       editingId={form.editingId}
@@ -95,6 +156,7 @@ export default function App() {
       onNext={todos.nextPage}
       onClearDone={askClearDone}
       onConfirmClear={confirmClear}
+      onSignOut={auth.signOut}
     />
   );
 }

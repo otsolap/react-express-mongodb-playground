@@ -1,6 +1,6 @@
 # Todo list
 
-A todo app with a React UI, an Express API, and MongoDB.
+A todo app with a React UI, an Express API, and MongoDB. Each account has its own tasks.
 
 ## Requirements
 
@@ -43,6 +43,7 @@ The API listens on `http://127.0.0.1:3001`. Vite proxies `/api` to the API.
 
 ## Features
 
+- Sign in, create an account, and sign out
 - Add, edit, complete, and delete tasks
 - Optional note and due date
 - Filter by all, open, or done
@@ -51,13 +52,20 @@ The API listens on `http://127.0.0.1:3001`. Vite proxies `/api` to the API.
 - Undo a delete for 5 seconds
 - Clear completed tasks
 
-The API seeds sample tasks when the `todos` collection is empty.
+Each signed-in user sees only their own tasks. The API seeds sample tasks for a demo account when that account has none.
 
 ## API
 
+Auth uses an HttpOnly session cookie. Mutating requests also send the `X-CSRF-Token` header from `GET /api/auth/csrf`.
+
 | Method | Path | Purpose |
 | --- | --- | --- |
-| `GET` | `/api/todos` | List todos. Optional `?done=true`, `?done=false`, and `?q=` |
+| `GET` | `/api/auth/csrf` | Get a CSRF token |
+| `GET` | `/api/auth/me` | Get the signed-in user |
+| `POST` | `/api/auth/register` | Create an account and sign in |
+| `POST` | `/api/auth/login` | Sign in |
+| `POST` | `/api/auth/logout` | Sign out |
+| `GET` | `/api/todos` | List the signed-in user's todos. Optional `?done=true`, `?done=false`, and `?q=` |
 | `GET` | `/api/todos/:id` | Get one todo |
 | `POST` | `/api/todos` | Create a todo |
 | `PUT` | `/api/todos/:id` | Update a todo |
@@ -65,7 +73,7 @@ The API seeds sample tasks when the `todos` collection is empty.
 | `POST` | `/api/todos/:id/restore` | Restore a deleted todo |
 | `DELETE` | `/api/todos/completed` | Delete every done todo |
 
-A todo has `id`, `title`, `description`, `done`, and optional `dueDate`.
+A user has `id`, `name`, and `email`. A todo has `id`, `title`, `description`, `done`, and optional `dueDate`.
 
 ## Scripts
 
