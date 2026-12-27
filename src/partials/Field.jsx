@@ -33,19 +33,30 @@ export function Field({
   };
 
   return (
-    <div className="field">
-      <label htmlFor={id}>
-        {label} {required ? <span aria-hidden="true">*</span> : null}
+    <div className="text-field">
+      <label className="text-field__label" htmlFor={id}>
+        {label}{' '}
+        {required ? (
+          <span className="text-field__mark" aria-hidden="true">
+            *
+          </span>
+        ) : null}
       </label>
-      <span id={hintId} className="hint">
+      <span id={hintId} className="text-field__hint">
         {hint}
       </span>
       {multiline ? (
-        <textarea {...shared} ref={inputRef} rows={4} />
+        <textarea
+          {...shared}
+          ref={inputRef}
+          className="text-field__input text-field__input--multiline"
+          rows={4}
+        />
       ) : (
         <input
           {...shared}
           ref={inputRef}
+          className="text-field__input"
           type={inputProps.type || 'text'}
           inputMode={inputProps.inputMode}
         />
@@ -53,12 +64,16 @@ export function Field({
       {count !== null ? (
         <p
           id={countId}
-          className={count.over ? 'count count-over' : 'count'}
+          className={
+            count.over
+              ? 'text-field__count text-field__count--over'
+              : 'text-field__count'
+          }
         >
           {count.value} of {count.max} characters
         </p>
       ) : null}
-      <div id={errorId} className="error-msg">
+      <div id={errorId} className="text-field__error">
         {error}
       </div>
     </div>

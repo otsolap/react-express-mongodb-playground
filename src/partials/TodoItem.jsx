@@ -10,6 +10,13 @@ export function TodoItem({ todo, editing, onToggle, onEdit, onDelete }) {
         : todo.dueDate
           ? `Due ${formatDueDate(todo.dueDate)}`
           : '';
+  const itemClass = [
+    'list__item',
+    todo.done ? 'list__item--done' : '',
+    editing ? 'list__item--editing' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   function onCheckKeyDown(event) {
     if (event.key !== 'Enter' || event.repeat) return;
@@ -18,7 +25,7 @@ export function TodoItem({ todo, editing, onToggle, onEdit, onDelete }) {
   }
 
   return (
-    <li className={`${todo.done ? 'done' : ''} ${editing ? 'editing' : ''}`.trim()}>
+    <li className={itemClass}>
       <div className="task">
         <label className="check">
           <input
@@ -31,7 +38,9 @@ export function TodoItem({ todo, editing, onToggle, onEdit, onDelete }) {
         </label>
         {todo.description ? <p className="note">{todo.description}</p> : null}
         {dueLabel ? (
-          <p className={due === 'overdue' ? 'due overdue' : 'due'}>{dueLabel}</p>
+          <p className={due === 'overdue' ? 'due due--overdue' : 'due'}>
+            {dueLabel}
+          </p>
         ) : null}
       </div>
       <div className="row-actions">

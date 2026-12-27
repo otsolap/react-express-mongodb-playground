@@ -41,13 +41,13 @@ export function AppLayout({
     <>
       <SkipLink />
       <AppHeader />
-      <main id="content">
+      <main id="content" className="page">
         <StatusMessages message={message} error={error} />
         <p className="lede">
           {openCount === 1 ? '1 open task.' : `${openCount} open tasks.`}
         </p>
 
-        <div className="layout">
+        <div className="page__columns">
           <TodoForm
             form={form}
             editingId={editingId}

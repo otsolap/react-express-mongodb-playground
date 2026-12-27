@@ -38,7 +38,7 @@ export function TodoForm({
   return (
     <form
       ref={formRef}
-      className="todo-form"
+      className="card todo-form"
       action="/api/todos"
       method="POST"
       aria-labelledby="form-heading"

@@ -14,14 +14,16 @@ export function ConfirmDialog({
   }
 
   return (
-    <dialog ref={dialogRef} aria-labelledby="delete-title">
+    <dialog ref={dialogRef} className="dialog" aria-labelledby="delete-title">
       <h2 id="delete-title">{title}</h2>
       <p>{message}</p>
       <form method="dialog" className="actions" onSubmit={onSubmit}>
         <button value="cancel" autofocus="">
           Cancel
         </button>
-        <button value="delete">{confirmLabel}</button>
+        <button className="dialog__confirm" value="delete">
+          {confirmLabel}
+        </button>
       </form>
     </dialog>
   );

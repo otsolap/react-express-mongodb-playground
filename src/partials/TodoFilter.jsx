@@ -11,7 +11,11 @@ export function TodoFilter({ value, onChange }) {
         <button
           key={filter.value}
           type="button"
-          className={value === filter.value ? 'active' : ''}
+          className={
+            value === filter.value
+              ? 'filters__button filters__button--active'
+              : 'filters__button'
+          }
           aria-pressed={value === filter.value}
           onClick={() => onChange(filter.value)}
         >

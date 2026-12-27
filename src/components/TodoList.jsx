@@ -44,7 +44,7 @@ export function TodoList({
   return (
     <section
       ref={listRef}
-      className="todo-list-panel"
+      className="card todo-list-panel"
       tabIndex={-1}
       aria-labelledby="task-list-heading"
     >
@@ -56,18 +56,18 @@ export function TodoList({
       <TodoSearch value={query} onChange={onQuery} />
 
       {doneCount > 0 ? (
-        <button type="button" className="quiet" onClick={onClearDone}>
+        <button type="button" className="button--quiet" onClick={onClearDone}>
           Clear completed
         </button>
       ) : null}
 
       {pendingDelete ? (
         <div className="undo">
-          <p className="undo-text">Deleted {pendingDelete.title}.</p>
+          <p className="undo__text">Deleted {pendingDelete.title}.</p>
           <button
             ref={undoRef}
             type="button"
-            className="undo-action"
+            className="undo__action"
             aria-label={`Undo delete of ${pendingDelete.title}`}
             onClick={onUndo}
           >

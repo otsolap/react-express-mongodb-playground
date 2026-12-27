@@ -4,7 +4,7 @@ export function Pager({ currentPage, pageCount, onPrevious, onNext }) {
       <button type="button" onClick={onPrevious} disabled={currentPage === 1}>
         Previous
       </button>
-      <p className="pager-status">
+      <p className="pager__status">
         Page {currentPage} of {pageCount}
       </p>
       <button
