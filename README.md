@@ -39,6 +39,7 @@ The API listens on `http://127.0.0.1:3001`. Vite proxies `/api` to the API.
 | `HOST` | `127.0.0.1` | API host |
 | `PORT` | `3001` | API port |
 | `MONGO_URL` | `mongodb://127.0.0.1:27017` | MongoDB URL |
+| `MONGODB_URI` | | MongoDB URL. Used before `MONGO_URL` when set |
 | `MONGO_DB` | `react-express-mongodb-playground` | Database name |
 
 ## Features
@@ -82,3 +83,4 @@ A user has `id`, `name`, and `email`. A todo has `id`, `title`, `description`, `
 | `npm run dev` | Start the API and the UI |
 | `npm run dev:api` | Start the API |
 | `npm run dev:ui` | Start the UI |
+| `npm run build` | Build the UI |

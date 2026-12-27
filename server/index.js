@@ -1,19 +1,9 @@
 import { createApp } from './app.js';
 import { config } from './config.js';
-import { closeDb, connectDb } from './db/client.js';
-import {
-  assignOrphanTodos,
-  dropUnusedCollections,
-  ensureIndexes,
-} from './db/migrate.js';
-import { seedTodos, seedUsers } from './db/seed.js';
+import { closeDb } from './db/client.js';
+import { ensureReady } from './ready.js';
 
-await connectDb();
-await dropUnusedCollections();
-await ensureIndexes();
-await seedUsers();
-await assignOrphanTodos();
-await seedTodos();
+await ensureReady();
 
 const app = createApp();
 const server = app.listen(config.port, config.host, () => {

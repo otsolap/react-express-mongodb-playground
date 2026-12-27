@@ -66,7 +66,15 @@ export const SEED_USERS = [
   },
 ];
 
+function shouldSeedDemo() {
+  if (process.env.SEED_DEMO === '1') return true;
+  if (process.env.SEED_DEMO === '0') return false;
+  return process.env.VERCEL !== '1';
+}
+
 export async function seedUsers() {
+  if (!shouldSeedDemo()) return;
+
   const users = getUsers();
 
   for (const seed of SEED_USERS) {
@@ -84,6 +92,8 @@ export async function seedUsers() {
 }
 
 export async function seedTodos() {
+  if (!shouldSeedDemo()) return;
+
   const users = getUsers();
   const todos = getTodos();
 

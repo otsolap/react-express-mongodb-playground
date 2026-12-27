@@ -57,6 +57,9 @@ function cookie(name, value, { httpOnly, maxAge }) {
     `Max-Age=${maxAge}`,
   ];
   if (httpOnly) parts.push('HttpOnly');
+  if (process.env.VERCEL === '1' || process.env.COOKIE_SECURE === '1') {
+    parts.push('Secure');
+  }
   return parts.join('; ');
 }
 
